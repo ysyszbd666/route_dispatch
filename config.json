@@ -1,0 +1,52 @@
+{
+    "base_url": "http://192.168.89.126:8080",
+    "request_timeout_seconds": 30,
+    "api": {
+        "query_list": {
+            "url": "/api/v1/routes/query_list",
+            "method": "POST",
+            "params": {
+                "name": "",
+                "city": "",
+                "tag": [],
+                "page": 1,
+                "page_size": 100
+            }
+        },
+        "query_detail": {
+            "url": "/api/v1/routes/query/{route_id}",
+            "method": "GET"
+        }
+    },
+    "kubernetes": {
+        "namespace": "default",
+        "service_account": "route-job-scheduler",
+        "concurrency": 3,
+        "poll_interval_seconds": 5,
+        "image_pull_secret": "jfrog-registry-secret",
+        "worker": {
+            "image": "jfrog.example.com/route-manager/localmap-worker:latest",
+            "service_account": "default",
+            "command": [
+                "python",
+                "/app/run_route.py"
+            ],
+            "backoff_limit": 1,
+            "active_deadline_seconds": 3600,
+            "ttl_seconds_after_finished": 86400,
+            "env_from_secrets": [],
+            "pvc_claim_name": "",
+            "output_mount_path": "/workspace"
+        },
+        "aggregation": {
+            "enabled": false,
+            "image": "jfrog.example.com/route-manager/localmap-aggregator:latest",
+            "service_account": "default",
+            "env_from_secrets": [],
+            "command": [
+                "python",
+                "/app/aggregate.py"
+            ]
+        }
+    }
+}
